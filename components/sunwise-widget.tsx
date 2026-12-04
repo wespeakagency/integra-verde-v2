@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { ConsumptionNoticeBanner, ConsumptionNoticeDialog } from "./consumption-notice"
 
 declare global {
   interface Window {
@@ -13,10 +14,33 @@ declare global {
 const SUNWISE_WIDGET_SCRIPT_ID = "sunwise-widget-script"
 const SUNWISE_WIDGET_SRC = "https://widget.sunwise.mx/bundle.min.js"
 const SUNWISE_WIDGET_API_KEY = "fpYvbn6KUdnw1x7eIbB7DevBscge6jmNzT-5XrSjO9Qtwd8"
+const CONSUMPTION_NOTICE_STORAGE_KEY = "consumption-notice-seen"
 
 export default function SunwiseWidget() {
   const mountRef = useRef<HTMLDivElement>(null)
+  const hasHandledFirstInteractionRef = useRef(false)
   const [hasError, setHasError] = useState(false)
+  const [isNoticeOpen, setIsNoticeOpen] = useState(false)
+
+  const handleFirstInteraction = () => {
+    if (hasHandledFirstInteractionRef.current) {
+      return
+    }
+
+    hasHandledFirstInteractionRef.current = true
+
+    try {
+      if (window.sessionStorage.getItem(CONSUMPTION_NOTICE_STORAGE_KEY)) {
+        return
+      }
+
+      window.sessionStorage.setItem(CONSUMPTION_NOTICE_STORAGE_KEY, "true")
+    } catch {
+      // Storage bloqueado: el aviso se muestra una vez por carga de página.
+    }
+
+    setIsNoticeOpen(true)
+  }
 
   useEffect(() => {
     const mountNode = mountRef.current
@@ -84,7 +108,18 @@ export default function SunwiseWidget() {
 
   return (
     <div className="w-full">
-      <div id="root" ref={mountRef} data-ttq-form-scope="sunwise_widget" className="min-h-[720px] w-full" />
+      <ConsumptionNoticeBanner />
+
+      <div
+        id="root"
+        ref={mountRef}
+        data-ttq-form-scope="sunwise_widget"
+        className="min-h-[720px] w-full"
+        onPointerDownCapture={handleFirstInteraction}
+        onFocusCapture={handleFirstInteraction}
+      />
+
+      <ConsumptionNoticeDialog open={isNoticeOpen} onOpenChange={setIsNoticeOpen} />
 
       {hasError ? (
         <div className="border-t border-gray-200 bg-white px-6 py-5 text-sm text-gray-600">
