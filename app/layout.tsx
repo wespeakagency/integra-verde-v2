@@ -6,6 +6,7 @@ import "./globals.css"
 import Header from "@/components/header"
 import Footer from "@/components/footer"
 import AnalyticsSetup from "@/lib/AnalyticsSetup"
+import OpenAIPixel from "@/lib/OpenAIPixel"
 import TikTokEventsTracker from "@/lib/TikTokEventsTracker"
 import TikTokPixel from "@/lib/TikTokPixel"
 
@@ -42,6 +43,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <TikTokPixel />
         </Suspense>
+        <OpenAIPixel />
         <TikTokEventsTracker />
         <Header />
         {children}
